@@ -21,7 +21,7 @@ The repository contains two models of increasing realism:
 | Tissue | One well-mixed compartment | 60 × 40 grid fed by a blood vessel; nutrients diffuse |
 | T cells | One number for "activity" | 40 individual cells that move, kill and switch state |
 | T-cell states | Active ↔ inactive (continuous) | Effector (glycolytic) ↔ memory-like (oxidative) |
-| Method | Euler method, 3 equations | Euler method on a grid + agent-based T cells |
+| Method | Euler method, 2 differential equations plus one algebraic relation | Euler method on a grid + agent-based T cells |
 
 ---
 
@@ -65,7 +65,7 @@ Drugs multiply $f_{\text{tumor}}$ and/or $f_{\text{T}}$ by $(1 - \text{inhibitio
 
 ![Escape threshold](figures/fig2_escape_threshold.png)
 
-**Escape threshold.** Below a starting size of about 20 a.u. the T cells control the tumor; above it, the tumor escapes. This comes from a positive feedback loop in the model: larger tumor → less glucose → weaker T cells → less killing → larger tumor.
+**Escape threshold.** Below a starting size of about 21 a.u. the T cells control the tumor; above about 22 it escapes. (A quarter-unit sweep puts the crossover between 21.25 and 21.5; the integer sweep in the sensitivity section below reports the first escaping size as 22.) This comes from a positive feedback loop in the model: larger tumor → less glucose → weaker T cells → less killing → larger tumor.
 
 ![Selectivity](figures/fig3_selectivity.png)
 
@@ -90,7 +90,7 @@ The escape threshold is the model's headline behaviour, so it is worth asking wh
 
 So this model does **not** show that nutrient competition suppresses T cells. It shows that *unequal* competition does, and the inequality is an input, not an output. Stated the other way round: the positive feedback loop described above cannot start unless one competitor can draw glucose down to a level the other cannot work at.
 
-Two caveats on reading the figure. First, "escape" here means only that the tumor is larger at the end than at the start; in the default setting tumors converge to about 99 a.u. rather than growing without limit, so above a starting size of roughly 95 the tumor shrinks toward that level instead of growing. Second, the three non-default curves lie exactly on top of one another at zero.
+Two caveats on reading the figure. First, "escape" here means only that the tumor is larger at the end than at the start; in the default setting tumors converge to about 98 a.u. rather than growing without limit, so above a starting size of roughly 95 the tumor shrinks toward that level instead of growing (98.99 is where the largest run stands at t = 100, still falling; run to t = 2000 it settles at 97.7). Second, the three non-default curves lie exactly on top of one another at zero.
 
 **Why this matters beyond the model.** The assumption is contested in the literature. Chang et al. (2015, *Cell*) reported that tumor glucose consumption metabolically restricts T cells ([doi:10.1016/j.cell.2015.08.016](https://doi.org/10.1016/j.cell.2015.08.016)). Reinfeld et al. (2021, *Nature*) found instead that myeloid cells take up the most intratumoral glucose, with cancer cells taking up the most glutamine, and that this partitioning is programmed cell-intrinsically through mTORC1 rather than driven by competition ([doi:10.1038/s41586-021-03442-1](https://doi.org/10.1038/s41586-021-03442-1)). This model sits on the first side of that question, by construction.
 
@@ -176,7 +176,7 @@ requirements.txt    numpy, matplotlib
 
 ## 6. Interactive versions
 
-The `web/` folder contains PhET-style browser versions of both models; they need no installation. They show an animated tissue next to live graphs, with sliders for tumor size, drug doses and T-cell number. The spatial page can display glucose, glutamine or lactate maps, lets you move the tumor closer to the vessel, and lets you switch the lactate effect off. Both pages use the same equations and default parameters as the Python scripts and run to t = 300.
+The `web/` folder contains PhET-style browser versions of both models; they need no installation. They show an animated tissue next to live graphs, with sliders for tumor size, drug doses and T-cell number. The spatial page can display glucose, glutamine or lactate maps, lets you move the tumor closer to the vessel, and lets you switch the lactate effect off. Both pages use the same equations and default parameters as the Python scripts. They run to t = 300, where `tme_glucose.py` stops at t = 100, so a scenario that is still changing at t = 100 — the non-selective inhibitor is the clear case — ends somewhere different on the page than in the README's table.
 
 ### Accessibility: color-blind-friendly colors
 
@@ -197,6 +197,7 @@ Requires Python 3 with `numpy` and `matplotlib`.
 pip install -r requirements.txt
 python tme_glucose.py     # version 1, about 1 second
 python tme_spatial.py     # version 2, about 10 seconds
+python sensitivity_affinity.py   # Figure 6, the affinity sweep
 ```
 
 Each script prints a summary for every scenario and saves its figures in `figures/`. To try your own scenario, change `DEFAULT_PARAMS` or add an entry to `SCENARIOS`.
