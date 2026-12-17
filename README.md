@@ -182,10 +182,12 @@ Before each run, glucose and glutamine are allowed to settle into their healthy-
 Observations from the model:
 
 1. **Escape size.** Tumors of radius 3 are cleared; from radius 4 the tumor escapes (radius 4 still has about half of the T cells active at t = 60, but they switch off soon after).
-2. **Combination beats a single drug.** A glucose-uptake block alone needs about 80% to work (50–60% fails), but 50% glucose + 50% glutamine block together clears the tumor, because blocking only glucose leaves the tumor draining glutamine, which T cells also need.
+2. **Combination beats a single drug at equal total dose, but it is the more fragile of the two.** A glucose-uptake block alone needs about 80% to work (50% leaves 2,279 and 60% leaves 2,053), while 50% glucose + 50% glutamine together clears the tumor, because blocking only glucose leaves the tumor draining glutamine, which T cells also need. Give either drug late, though, and the combination fails first: the 80% single drug still clears the tumor when started at t = 5, the combination already fails at t = 2 (see observation 5).
 3. **The switch is reversible.** In the combination scenario, about 40% of T cells switch to the memory-like state while the tumor is still large, then switch back to effectors as the tumor shrinks and nutrients return (panel C).
 4. **Selectivity still matters.** The same 80% glucose drug that cures in the selective scenario fails when it also blocks T-cell glucose uptake.
-5. **Timing.** In additional runs, starting the drugs late (t ≥ 50), after all T cells have switched off inside the tumor, did not rescue them, because the memory-like cells sit in the tumor core where glucose, glutamine and lactate stay unfavourable.
+5. **Timing — and a mechanism I had wrong.** The rescue window is narrow: the 80% glucose drug clears the tumor when started at t = 0, 2 or 5 and fails from t = 10 onwards; the combination clears only at t = 0. I had written that late dosing fails *because* the T cells have already switched off. That is not what the model does. All 40 T cells are still effectors at t = 10, 20, 30 and 40 — the switch happens between t = 40 and t = 50 — so the window closes roughly 30 time units **before** any cell switches.
+
+   What actually closes it is tumor size, and the sensitivity is startling: the untreated tumor grows only from 1,160 to 1,236 between t = 0 and t = 10, about 6.6%, and that is enough to flip the outcome from cleared to 1,509. It is the same bistability as the escape threshold of version 1, seen from the other side. The memory-like cells do end up in the tumor core where the nutrients stay unfavourable, which is why the tumor is not re-cleared later, but that is the consequence of the failure, not its cause.
 
 T-cell movement is random, so exact numbers change slightly between runs (`seed` parameter); the patterns above are stable.
 
