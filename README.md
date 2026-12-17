@@ -86,15 +86,58 @@ The escape threshold is the model's headline behaviour, so it is worth asking wh
 | equal, at the T cell's value | 3.0 | 3.0 | — | **0 / 150** |
 | reversed | 3.0 | 1.0 | — | **0 / 150** |
 
-**The tumor never escapes unless its affinity is higher.** Not at any starting size tested, not at either value the two can be equalised to, and not when the advantage is handed to the T cells instead.
+**Removing the affinity advantage removes the escape — but not for the reason it first appears.**
+In all four settings above, equalising the two Km values leaves no escape at any starting size
+tested. That looked like evidence that competition drives the escape. Writing the tumor equation
+out shows it is not:
 
-So this model does **not** show that nutrient competition suppresses T cells. It shows that *unequal* competition does, and the inequality is an input, not an output. Stated the other way round: the positive feedback loop described above cannot start unless one competitor can draw glucose down to a level the other cannot work at.
+```
+dN/dt = r·f_T(G)·N·(1 − N/K)  −  k·T·f_E(G)·N
+```
 
-Two caveats on reading the figure. First, "escape" here means only that the tumor is larger at the end than at the start; in the default setting tumors converge to about 98 a.u. rather than growing without limit, so above a starting size of roughly 95 the tumor shrinks toward that level instead of growing (98.99 is where the largest run stands at t = 100, still falling; run to t = 2000 it settles at 97.7). Second, the three non-default curves lie exactly on top of one another at zero.
+with `f_T(G) = G/(G + Km_tumor)` and `f_E(G) = G/(G + Km_Tcell)`. When the two Km values are
+equal, `f_T = f_E = f`, and the whole glucose term factors out:
 
-**Why this matters beyond the model.** The assumption is contested in the literature. Chang et al. (2015, *Cell*) reported that tumor glucose consumption metabolically restricts T cells ([doi:10.1016/j.cell.2015.08.016](https://doi.org/10.1016/j.cell.2015.08.016)). Reinfeld et al. (2021, *Nature*) found instead that myeloid cells take up the most intratumoral glucose, with cancer cells taking up the most glutamine, and that this partitioning is programmed cell-intrinsically through mTORC1 rather than driven by competition ([doi:10.1038/s41586-021-03442-1](https://doi.org/10.1038/s41586-021-03442-1)). This model sits on the first side of that question, by construction.
+```
+dN/dt = f(G)·N·[ r(1 − N/K) − k·T ]
+```
 
----
+`f(G)` is always positive, so the sign is decided entirely by the bracket. The defaults put
+`k·T = 0.4` against `r = 0.3`, so the bracket is negative at every tumor size. **With equal
+affinity, no escape is an identity of those two parameters, true for any glucose supply, any
+washout and any starting size.** The glucose dynamics never enter it. So that result is not
+evidence about competition at all.
+
+Lower the kill rate and the identity flips exactly where the algebra says it should: at
+`k·T = r`, which is `k = 0.030`. At `k = 0.030` no starting size escapes; at `0.029`, six do;
+at `0.025`, thirty-three — and they converge on `K(1 − k·T/r) = 33.3`, matching the prediction
+to a tenth of a unit.
+
+**A small affinity advantage does not help either.** Holding the kill rate at its default and
+sweeping the tumor's Km, the threshold is not a ratio of 1 but of about 2.35: at a 2.31-fold
+advantage no starting size escapes, at 2.40-fold twenty-seven do.
+
+Both facts come from the same inequality. Growth beats killing when
+
+```
+f_T(G)/f_E(G)  >  (k·T/r) / (1 − N/K)
+```
+
+The left side is what the affinity gap buys; the right side is set by the kill-to-growth ratio.
+The defaults put `k·T/r` at 1.33 and a 3-fold Km gap on the other side, which is just enough.
+
+![Escape boundary](figures/fig7_escape_boundary.png)
+
+*Figure 7. Starting sizes that escape (of 30 tested, 1 to 146) across the affinity advantage and
+the kill rate. The boundary is a diagonal, not a vertical line at equal affinity. Below the dashed
+line the bracket above is positive and even equal affinity escapes. The model's defaults sit just
+inside the escaping region.* (`escape_boundary.py`)
+
+**What this costs the earlier claim.** The honest statement is not "the escape rests on one
+chosen number" but "the escape rests on where two chosen numbers sit relative to each other",
+and the model was set up with both of them on the side that produces an escape. That is a
+sharper limitation than the original one, and it was found by an audit of this write-up rather
+than by me.
 
 ## 3. Version 2: the spatial model (`tme_spatial.py`)
 
@@ -157,7 +200,7 @@ Both models deliberately leave out a great deal of biology:
 - **Fixed T-cell number.** No proliferation, death or new T cells arriving from the blood.
 - **Simplified space.** One straight vessel, a coarse 2D grid, and "move toward tumor" instead of real chemokine gradients.
 - **Arbitrary units and parameters.** Thresholds, doses and times have no real-world meaning; only the qualitative patterns are of interest.
-- **The whole escape result rests on one chosen number.** The tumor's glucose affinity advantage is an input, and removing it removes the escape at every starting size tested — see "What the escape actually rests on" in Section 2. The assumption is also disputed in the literature, so this is the model's single largest weakness rather than a detail.
+- **The escape result rests on where two chosen numbers sit relative to each other.** The tumor's glucose affinity advantage is an input, and so is the kill-to-growth ratio; escape needs the first to beat the second — see "What the escape actually rests on" in Section 2. The affinity assumption is also disputed in the literature, so this is the model's single largest weakness rather than a detail.
 - **Simple numerical method.** The Euler method is easy to follow but less accurate than adaptive solvers.
 
 ---
@@ -168,6 +211,7 @@ Both models deliberately leave out a great deal of biology:
 tme_glucose.py           version 1: simple model, figures 1-3
 tme_spatial.py           version 2: spatial model, figures 4-5
 sensitivity_affinity.py  affinity sensitivity check, figure 6
+escape_boundary.py       what the escape rests on, figure 7
 figures/            all figures produced by the scripts
 web/index.html      interactive spatial model (version 2)
 web/simple.html     interactive simple model (version 1)
